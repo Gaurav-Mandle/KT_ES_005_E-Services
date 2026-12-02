@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Services (KT_ES_005) — Local &amp; IT Services Marketplace</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header class="topbar">
+    <div class="container topbar-inner">
+        <div class="brand">
+            <span class="brand-badge">ES</span>
+            <div>
+                <h1>E-Services</h1>
+                <p class="subtitle">KT_ES_005 &bull; Java + JDBC + Data Structures + MySQL</p>
+            </div>
+        </div>
+        <nav class="nav-tabs">
+            <button class="tab-btn active" data-tab="explore">Explore Services</button>
+            <button class="tab-btn hidden" id="tabOrdersBtn" data-tab="orders">My Orders</button>
+            <button class="tab-btn hidden" id="tabAdminBtn" data-tab="admin">Admin Panel</button>
+        </nav>
+        <div class="auth-area" id="authArea">
+            <button class="btn btn-outline" id="openLoginBtn">Sign In</button>
+            <button class="btn btn-primary" id="openRegisterBtn">Register</button>
+        </div>
+    </div>
+</header>
+
+<div id="dbBanner" class="banner hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<main class="container main-content">
+    <!-- TAB: EXPLORE SERVICES -->
+    <section id="tab-explore" class="tab-panel active">
+        <div class="search-card">
+            <div class="search-row">
+                <div class="autocomplete-wrap">
+                    <input type="text" id="searchQuery" placeholder="Search services, providers, or categories (Trie autocomplete)..." autocomplete="off">
+                    <div id="autocompleteList" class="autocomplete-list hidden"></div>
+                </div>
+                <select id="filterCategory">
+                    <option value="">All Categories</option>
+                </select>
+                <input type="text" id="filterLocation" placeholder="Location (e.g. Bengaluru)">
+                <input type="number" id="filterMinCost" placeholder="Min ₹" min="0">
+                <input type="number" id="filterMaxCost" placeholder="Max ₹" min="0">
+                <select id="filterTier">
+                    <option value="">Any Quality</option>
+                    <option value="BASIC">BASIC</option>
+                    <option value="STANDARD">STANDARD</option>
+                    <option value="PREMIUM">PREMIUM</option>
+                </select>
+                <button class="btn btn-primary" id="searchBtn">Search</button>
+                <button class="btn btn-ghost" id="resetBtn">Reset</button>
+            </div>
+        </div>
+
+        <div class="highlights-grid">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Top Rated Services</h2>
+                    <span class="ds-tag">Max-Heap PriorityQueue</span>
+                </div>
+                <div id="topRatedList" class="top-rated-list"></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Recent Activity</h2>
+                    <span class="ds-tag">Doubly LinkedList</span>
+                </div>
+                <ul id="activityList" class="activity-list"></ul>
+            </div>
+        </div>
+
+        <div class="results-header">
+            <h2>Available Services <span id="serviceCount" class="count-pill">0</span></h2>
+            <span class="ds-tag">HashMap + TreeMap Index</span>
+        </div>
+        <div id="servicesGrid" class="services-grid"></div>
+    </section>
+
+    <!-- TAB: MY ORDERS -->
+    <section id="tab-orders" class="tab-panel hidden">
+        <div class="panel">
+            <div class="panel-header">
+                <h2>My Service Orders &amp; Contact Requests</h2>
+                <button class="btn btn-outline" id="refreshOrdersBtn">Refresh</button>
+            </div>
+            <div id="myOrdersList" class="table-wrap"></div>
+        </div>
+    </section>
+
+    <!-- TAB: ADMIN PANEL -->
+    <section id="tab-admin" class="tab-panel hidden">
+        <div class="admin-grid">
+            <div class="panel">
+                <h2>Add New Category</h2>
+                <form id="addCategoryForm" class="form-stack">
+                    <input type="text" id="catName" placeholder="Category Name (e.g. Pest Control)" required>
+                    <input type="text" id="catDesc" placeholder="Description">
+                    <button type="submit" class="btn btn-primary">Add Category</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2 id="serviceFormTitle">Add New Service</h2>
+                <form id="serviceForm" class="form-stack">
+                    <input type="hidden" id="editServiceId">
+                    <select id="svcCategoryId" required></select>
+                    <input type="text" id="svcTitle" placeholder="Service Title" required>
+                    <textarea id="svcDesc" placeholder="Service Description" rows="2"></textarea>
+                    <div class="two-col">
+                        <input type="text" id="svcProviderName" placeholder="Provider Name" required>
+                        <input type="text" id="svcProviderContact" placeholder="Provider Contact" required>
+                    </div>
+                    <div class="three-col">
+                        <input type="number" id="svcCost" placeholder="Cost (₹)" min="0" step="0.01" required>
+                        <select id="svcTier">
+                            <option value="BASIC">BASIC</option>
+                            <option value="STANDARD" selected>STANDARD</option>
+                            <option value="PREMIUM">PREMIUM</option>
+                        </select>
+                        <input type="text" id="svcLocation" placeholder="Location" required>
+                    </div>
+                    <div class="btn-row">
+                        <button type="submit" class="btn btn-primary" id="saveServiceBtn">Save Service</button>
+                        <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn">Cancel Edit</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="panel" style="margin-top: 20px;">
+            <div class="panel-header">
+                <h2>Manage All Customer Orders</h2>
+                <button class="btn btn-outline" id="refreshAdminOrdersBtn">Refresh</button>
+            </div>
+            <div id="adminOrdersList" class="table-wrap"></div>
+        </div>
+    </section>
+</main>
+
+<!-- AUTH MODAL -->
+<div id="authModal" class="modal hidden">
+    <div class="modal-box">
+        <button class="modal-close" id="closeAuthModal">&times;</button>
+        <div class="modal-tabs">
+            <button class="modal-tab active" data-auth="login">Sign In</button>
+            <button class="modal-tab" data-auth="register">Register</button>
+        </div>
+
+        <form id="loginForm" class="form-stack">
+            <input type="email" id="loginEmail" placeholder="Email" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit" class="btn btn-primary">Sign In</button>
+            <div class="demo-creds">
+                <span>Quick Demo:</span>
+                <button type="button" class="btn-link" id="fillUserDemo">Regular User</button>
+                <button type="button" class="btn-link" id="fillAdminDemo">Admin</button>
+            </div>
+        </form>
+
+        <form id="registerForm" class="form-stack hidden">
+            <input type="text" id="regName" placeholder="Full Name" required>
+            <input type="email" id="regEmail" placeholder="Email" required>
+            <input type="password" id="regPassword" placeholder="Password (min 4 chars)" required>
+            <input type="text" id="regPhone" placeholder="Phone Number" required>
+            <input type="text" id="regLocation" placeholder="City / Location" required>
+            <button type="submit" class="btn btn-primary">Create Account</button>
+        </form>
+    </div>
+</div>
+
+<!-- SERVICE DETAIL MODAL -->
+<div id="detailModal" class="modal hidden">
+    <div class="modal-box modal-lg">
+        <button class="modal-close" id="closeDetailModal">&times;</button>
+        <div id="detailContent"></div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
